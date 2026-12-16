@@ -1,0 +1,10 @@
+{
+  "packetId": "WEB_TEST_001",
+  "packetCode": "1234567",
+  "text": "這是獨立 TTS 網頁封包讀取測試",
+  "latitude": 25.033,
+  "longitude": 121.565,
+  "radiusKm": 50000,
+  "timestamp": 1797465600000,
+  "enabled": true
+}
