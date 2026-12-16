@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTS 封包觸發測試</title>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 24px; margin: 0; }
+  h1 { font-size: 28px; }
+  button { font-size: 24px; padding: 24px 32px; width: 100%; max-width: 480px; min-height: 96px; border-radius: 16px; border: none; background: #1a73e8; color: #fff; cursor: pointer; }
+  button:active { background: #1557b0; }
+  #status { font-size: 20px; margin-top: 24px; word-break: break-word; }
+</style>
+</head>
+<body>
+<h1>TTS 封包觸發測試</h1>
+<button id="btn" type="button">點我，拉封包出聲</button>
+<p id="status">尚未點擊</p>
+<script>
+document.getElementById('btn').addEventListener('click', async function () {
+  var status = document.getElementById('status');
+  status.textContent = '拉取中…';
+  try {
+    var res = await fetch('packets/test_packet.json');
+    if (!res.ok) {
+      throw new Error('拉取失敗：HTTP ' + res.status);
+    }
+    var data = await res.json();
+    var text = data && data.text;
+    if (!text) {
+      throw new Error('封包裡沒有 text 欄位');
+    }
+    if (!('speechSynthesis' in window)) {
+      throw new Error('此瀏覽器不支援 speechSynthesis');
+    }
+    status.textContent = '拉取成功，播放中：' + text;
+    window.speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'zh-TW';
+    utter.onend = function () { status.textContent = '播放完成：' + text; };
+    utter.onerror = function (e) { status.textContent = '播放失敗：' + (e.error || '未知錯誤'); };
+    window.speechSynthesis.speak(utter);
+  } catch (err) {
+    status.textContent = '失敗：' + (err && err.message ? err.message : err);
+  }
+});
+</script>
+</body>
+</html>
