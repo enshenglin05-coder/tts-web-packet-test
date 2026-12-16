@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TTS 先說話，再跳轉</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; margin: 0; padding: 32px 20px; background: #f6f8fa; color: #1f2328; }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 32px; margin: 0 0 12px; }
+    p { line-height: 1.7; }
+    #goButton { display: block; width: 100%; padding: 22px 20px; margin: 24px 0; font-size: 24px; font-weight: 700; color: #fff; background: #0969da; border: 0; border-radius: 14px; cursor: pointer; }
+    #goButton:disabled { background: #8c959f; cursor: wait; }
+    #status { min-height: 24px; font-weight: 700; }
+    #log { white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid #d0d7de; border-radius: 12px; padding: 16px; min-height: 180px; line-height: 1.8; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>TTS 先說話，再跳轉</h1>
+    <p>點擊後會先拉取封包並朗讀，播完後再跳轉到 X 平台。</p>
+    <button id="goButton" type="button">點我，先聽聲音再去 X</button>
+    <p id="status">尚未開始</p>
+    <div id="log" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const DESTINATION_URL = "https://x.com/Innshng170392";
+    const PACKET_URL = "packets/test_packet.json";
+    const PLAYBACK_TIMEOUT_MS = 6000;
+
+    const button = document.getElementById("goButton");
+    const statusEl = document.getElementById("status");
+    const logEl = document.getElementById("log");
+
+    let started = false;
+    let redirected = false;
+    let timeoutId = null;
+
+    function log(message) {
+      const time = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+      const line = "[" + time + "] " + message;
+      statusEl.textContent = message;
+      logEl.textContent += line + "\n";
+      console.log(line);
+    }
+
+    function redirect(reason) {
+      if (redirected) return;
+      redirected = true;
+      if (timeoutId !== null) {
+        clearTimeout(timeoutId);
+        timeoutId = null;
+      }
+      log("準備跳轉：" + reason + "，前往 " + DESTINATION_URL);
+      window.location.href = DESTINATION_URL;
+    }
+
+    async function start() {
+      if (started) return;
+      started = true;
+      button.disabled = true;
+      log("點擊：已收到點擊，開始處理");
+
+      let packet;
+      try {
+        log("拉取封包：正在 fetch " + PACKET_URL);
+        const response = await fetch(PACKET_URL);
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        packet = await response.json();
+        log("拉取封包：完成");
+      } catch (error) {
+        log("拉取封包：失敗（" + (error && error.message ? error.message : error) + "）");
+        redirect("封包拉取失敗，不讓使用者卡住");
+        return;
+      }
+
+      const text = packet && typeof packet.text === "string" ? packet.text.trim() : "";
+      if (!text) {
+        log("播放錯誤：封包沒有可朗讀的 text");
+        redirect("封包沒有 text");
+        return;
+      }
+
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        log("播放錯誤：此瀏覽器不支援 speechSynthesis");
+        redirect("瀏覽器不支援 TTS");
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "zh-TW";
+
+      const voices = window.speechSynthesis.getVoices();
+      const zhTwVoice = voices.find(function (voice) {
+        return voice.lang && voice.lang.toLowerCase() === "zh-tw";
+      }) || voices.find(function (voice) {
+        return voice.lang && voice.lang.toLowerCase().startsWith("zh");
+      });
+      if (zhTwVoice) {
+        utterance.voice = zhTwVoice;
+      }
+
+      utterance.onstart = function () {
+        log("播放開始：" + text);
+      };
+
+      utterance.onend = function () {
+        log("播放完成");
+        redirect("播放完成");
+      };
+
+      utterance.onerror = function (event) {
+        const detail = event && event.error ? event.error : "unknown";
+        log("播放錯誤：" + detail);
+        redirect("播放錯誤");
+      };
+
+      timeoutId = setTimeout(function () {
+        log("播放逾時：6 秒內未結束");
+        try { window.speechSynthesis.cancel(); } catch (error) {}
+        redirect("播放逾時 6 秒");
+      }, PLAYBACK_TIMEOUT_MS);
+
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+      } catch (error) {
+        log("播放錯誤：" + (error && error.message ? error.message : error));
+        redirect("播放啟動失敗");
+      }
+    }
+
+    button.addEventListener("click", start);
+    log("就緒：等待點擊");
+  </script>
+</body>
+</html>
