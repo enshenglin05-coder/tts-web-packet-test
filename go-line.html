@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTS 先說話，再跳轉 LINE</title>
+<style>
+body { font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; margin: 0; padding: 24px; line-height: 1.6; }
+main { max-width: 720px; margin: 0 auto; }
+h1 { font-size: 28px; }
+button { display: block; width: 100%; padding: 20px; font-size: 22px; font-weight: 700; border: 0; border-radius: 14px; background: #06c755; color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: wait; }
+#status { padding: 12px; border: 1px solid #ddd; border-radius: 10px; background: #f7f7f7; }
+#log { padding-left: 22px; }
+</style>
+</head>
+<body>
+<main>
+<h1>TTS 先說話，再跳轉 LINE</h1>
+<p>測試順序：先朗讀 packets/test_packet.json 的 text，播放結束（或播放錯誤／6 秒逾時）後再跳轉 LINE。</p>
+<button id="go" type="button">點我，先聽聲音再去 LINE</button>
+<section aria-label="狀態與日誌">
+<h2>狀態／日誌</h2>
+<div id="status">尚未點擊</div>
+<ul id="log"></ul>
+</section>
+</main>
+<script>
+const LINE_URL = 'https://line.me/ti/p/UugP7U3VcG';
+const statusEl = document.getElementById('status');
+const logEl = document.getElementById('log');
+const button = document.getElementById('go');
+let redirected = false;
+let timer = null;
+function log(message) {
+  statusEl.textContent = message;
+  const li = document.createElement('li');
+  li.textContent = new Date().toLocaleTimeString('zh-TW') + ' ' + message;
+  logEl.appendChild(li);
+}
+function redirect(reason) {
+  if (redirected) return;
+  redirected = true;
+  if (timer) clearTimeout(timer);
+  log('準備跳轉 LINE：' + reason);
+  window.location.href = LINE_URL;
+}
+button.addEventListener('click', async () => {
+  if (redirected) return;
+  button.disabled = true;
+  log('點擊：開始');
+  timer = setTimeout(() => {
+    log('播放錯誤/逾時：6 秒逾時');
+    try { speechSynthesis.cancel(); } catch (e) {}
+    redirect('6 秒逾時');
+  }, 6000);
+  try {
+    log('拉取封包：packets/test_packet.json');
+    const res = await fetch('packets/test_packet.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const packet = await res.json();
+    const text = String(packet.text || '').trim();
+    if (!text) throw new Error('封包缺少 text');
+    log('拉取封包完成，準備朗讀：' + text);
+    if (!('speechSynthesis' in window)) throw new Error('此瀏覽器不支援 speechSynthesis');
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'zh-TW';
+    utterance.onstart = () => log('播放開始');
+    utterance.onend = () => { log('播放完成'); redirect('播放完成'); };
+    utterance.onerror = (event) => {
+      log('播放錯誤/逾時：' + (event.error || 'unknown'));
+      redirect('播放錯誤');
+    };
+    speechSynthesis.speak(utterance);
+  } catch (err) {
+    log('播放錯誤/逾時：' + err.message);
+    redirect('發生錯誤');
+  }
+});
+</script>
+</body>
+</html>
