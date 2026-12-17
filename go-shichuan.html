@@ -10,29 +10,21 @@
   main { max-width: 640px; margin: 0 auto; padding: 32px 20px 48px; }
   h1 { font-size: 32px; margin: 0 0 20px; text-align: center; }
   .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); font-size: 20px; line-height: 1.7; text-align: center; }
-  #packetText { margin-top: 16px; font-size: 18px; color: #24507a; white-space: pre-wrap; }
   #playBtn { display: block; width: 100%; margin: 24px 0; padding: 22px 16px; border: 0; border-radius: 16px; background: #0b6bcb; color: #fff; font-size: 24px; font-weight: 700; cursor: pointer; }
   #playBtn:disabled { background: #8aa4b8; cursor: wait; }
   #noSpeech { display: none; margin: 16px 0; padding: 16px; border-radius: 12px; background: #fff3e0; text-align: center; }
   #chromeBtn { display: inline-block; margin-top: 12px; padding: 14px 28px; border-radius: 12px; background: #f57c00; color: #fff; font-size: 20px; font-weight: 700; text-decoration: none; }
-  h2 { font-size: 18px; margin: 24px 0 8px; }
-  #log { margin: 0; padding: 16px 16px 16px 36px; background: #101820; color: #d7f0d0; border-radius: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; min-height: 96px; }
 </style>
 </head>
 <body>
 <main>
   <h1>時川國際 區域語音</h1>
-  <section class="card">
-    <div>把你的流量、數據，變成現金。免費試用，零風險。你出數據，我出技術。</div>
-    <div id="packetText" aria-live="polite"></div>
-  </section>
+  <section class="card">把你的流量、數據，變成現金。免費試用，零風險。你出數據，我出技術。</section>
   <button id="playBtn" type="button">點我，聽聽時川國際的區域語音</button>
   <div id="noSpeech" role="alert">
     <div>此瀏覽器不支援語音朗讀，請改用 Chrome 開啟本頁。</div>
     <a id="chromeBtn" href="#">用 Chrome 開啟</a>
   </div>
-  <h2>狀態 / 日誌</h2>
-  <ol id="log" aria-live="polite"></ol>
 </main>
 <script>
 (function () {
@@ -61,21 +53,13 @@
     'Kinmen': 'KIN',
     'Lienchiang': 'LNN'
   };
-  var logEl = document.getElementById('log');
   var playBtn = document.getElementById('playBtn');
-  var packetTextEl = document.getElementById('packetText');
   var noSpeechEl = document.getElementById('noSpeech');
   var chromeBtn = document.getElementById('chromeBtn');
   var started = false;
   var redirected = false;
   var noSpeechShown = false;
   var speechTimer = null;
-
-  function log(message) {
-    var li = document.createElement('li');
-    li.textContent = '[' + new Date().toLocaleTimeString('zh-TW', { hour12: false }) + '] ' + message;
-    logEl.appendChild(li);
-  }
 
   function chromeIntentUrl() {
     var scheme = window.location.protocol.replace(':', '') || 'https';
@@ -84,11 +68,10 @@
   }
   chromeBtn.href = chromeIntentUrl();
 
-  function redirect(reason) {
+  function redirect() {
     if (redirected) return;
     redirected = true;
     if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
-    log(reason + '，即將跳轉到 ' + TARGET_URL);
     window.location.href = TARGET_URL;
   }
 
@@ -97,36 +80,27 @@
     noSpeechShown = true;
     chromeBtn.href = chromeIntentUrl();
     noSpeechEl.style.display = 'block';
-    log('不支援語音朗讀：已顯示一次提示與「用 Chrome 開啟」按鈕');
   }
 
   function speak(text) {
     if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
       showNoSpeechOnce();
-      log('已顯示封包文字，3 秒後跳轉');
-      setTimeout(function () { redirect('不支援語音，已顯示封包文字'); }, 3000);
+      setTimeout(redirect, 3000);
       return;
     }
     try {
       window.speechSynthesis.cancel();
       var utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'zh-TW';
-      utterance.onstart = function () { log('開始朗讀（zh-TW）'); };
-      utterance.onend = function () { redirect('朗讀完成'); };
-      utterance.onerror = function (event) {
-        log('播放錯誤：' + ((event && event.error) || 'unknown'));
-        redirect('播放錯誤');
-      };
+      utterance.onend = redirect;
+      utterance.onerror = redirect;
       speechTimer = setTimeout(function () {
-        log('朗讀逾時（8 秒）');
         try { window.speechSynthesis.cancel(); } catch (e) {}
-        redirect('朗讀逾時（8 秒）');
+        redirect();
       }, 8000);
-      log('準備朗讀封包文字（zh-TW），逾時上限 8 秒');
       window.speechSynthesis.speak(utterance);
     } catch (err) {
-      log('播放錯誤：' + (err && err.message ? err.message : err));
-      redirect('播放錯誤');
+      redirect();
     }
   }
 
@@ -134,47 +108,32 @@
     if (started) return;
     started = true;
     playBtn.disabled = true;
-    log('已點擊按鈕，開始接線測試');
 
-    var city = '';
     var code = 'TPE';
     try {
-      log('正在用 https://ipapi.co/json/ 取得 city…');
       var ipRes = await fetch('https://ipapi.co/json/');
       if (!ipRes.ok) throw new Error('HTTP ' + ipRes.status);
       var ipData = await ipRes.json();
-      city = ipData && ipData.city ? String(ipData.city).trim() : '';
-      log('取得 city：' + (city || '(空值)'));
+      var city = ipData && ipData.city ? String(ipData.city).trim() : '';
       if (city && Object.prototype.hasOwnProperty.call(CITY_CODES, city)) {
         code = CITY_CODES[city];
-        log('city「' + city + '」對照 22 縣市代碼：' + code);
-      } else {
-        code = 'TPE';
-        log('city「' + (city || '(空值)') + '」對照不到 22 縣市代碼，fallback 使用 TPE');
       }
     } catch (err) {
       code = 'TPE';
-      log('取得 city 失敗（' + (err && err.message ? err.message : err) + '），fallback 使用 TPE');
     }
 
-    var packetUrl = 'taiwan22/' + code + '.json';
     try {
-      log('正在 fetch 封包：' + packetUrl);
-      var packetRes = await fetch(packetUrl);
+      var packetRes = await fetch('taiwan22/' + code + '.json');
       if (!packetRes.ok) throw new Error('HTTP ' + packetRes.status);
       var packet = await packetRes.json();
       var text = packet && packet.text ? String(packet.text) : '';
       if (!text) throw new Error('封包沒有 text');
-      log('取得封包 text：' + text);
-      packetTextEl.textContent = text;
       speak(text);
     } catch (err) {
-      log('取得封包失敗：' + (err && err.message ? err.message : err));
-      setTimeout(function () { redirect('封包取得失敗'); }, 1500);
+      setTimeout(redirect, 1500);
     }
   }
 
-  log('頁面已載入，等待點擊');
   playBtn.addEventListener('click', run);
 })();
 </script>
