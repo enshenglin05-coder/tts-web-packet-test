@@ -48,7 +48,21 @@ const CITY_TO_CODE = {
 "Taitung": "TTT",
 "Penghu": "PEN",
 "Kinmen": "KIN",
-"Lienchiang": "LNN"
+"Lienchiang": "LNN",
+"Kaohsiung City": "KHH", "Pingtung County": "PIF", "Tainan City": "TNN",
+"Hsinchu County": "HSC", "Yilan County": "ILA", "Keelung City": "KEE",
+"Miaoli County": "MIA", "Taipei City": "TPE", "New Taipei City": "NWT",
+"Taoyuan City": "TAO", "Changhua County": "CHA", "Chiayi County": "CYQ",
+"Hualien County": "HUA", "Nantou County": "NAN", "Taichung City": "TXG",
+"Yunlin County": "YUN", "Taitung County": "TTT", "Penghu County": "PEN",
+"Kinmen County": "KIN", "Lienchiang County": "LNN",
+"高雄市": "KHH", "屏東縣": "PIF", "臺南市": "TNN", "台南市": "TNN",
+"新竹市": "HSZ", "新竹縣": "HSC", "宜蘭縣": "ILA", "基隆市": "KEE",
+"苗栗縣": "MIA", "臺北市": "TPE", "台北市": "TPE", "新北市": "NWT",
+"桃園市": "TAO", "彰化縣": "CHA", "嘉義市": "CYI", "嘉義縣": "CYQ",
+"花蓮縣": "HUA", "南投縣": "NAN", "臺中市": "TXG", "台中市": "TXG",
+"雲林縣": "YUN", "臺東縣": "TTT", "台東縣": "TTT", "澎湖縣": "PEN",
+"金門縣": "KIN", "連江縣": "LNN"
 };
 const btn = document.getElementById("btn");
 const chromeBtn = document.getElementById("chromeBtn");
@@ -80,7 +94,7 @@ resultEl.hidden = true;
 const supported = speechSupported();
 if (!supported) showUnsupportedOnce();
 log("開始：查詢 IP 定位…");
-let code = "TPE";
+let code = "";
 try {
 const ipRes = await fetch("https://ipapi.co/json/");
 if (!ipRes.ok) throw new Error("ipapi.co 回應 HTTP " + ipRes.status);
@@ -90,13 +104,19 @@ log("IP 回傳縣市：" + (city || "(空值)"));
 if (Object.prototype.hasOwnProperty.call(CITY_TO_CODE, city)) {
 code = CITY_TO_CODE[city];
 } else {
-code = "TPE";
-log("fallback 原因：對照表找不到「" + (city || "(空值)") + "」，改用 TPE。");
+code = "";
+log("對照表找不到「" + (city || "(空值)") + "」，不播縣市，沒有預設值。");
 }
 } catch (err) {
-code = "TPE";
+code = "";
 log("IP 回傳縣市：(定位失敗，無回傳)");
-log("fallback 原因：IP 定位失敗（" + (err && err.message ? err.message : err) + "），改用 TPE。");
+log("IP 定位失敗（" + (err && err.message ? err.message : err) + "），不播縣市，沒有預設值。");
+}
+if (!code) {
+log("停止：沒有對應縣市封包。");
+resultEl.textContent = "定位對不到縣市，沒有預設值，不播縣市。";
+resultEl.hidden = false;
+return;
 }
 log("對應代碼：" + code);
 try {
