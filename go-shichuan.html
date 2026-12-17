@@ -6,23 +6,164 @@
 <title>時川國際 區域語音</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f4f6f8; color: #17202a; }
-  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 48px; }
-  h1 { font-size: 32px; margin: 0 0 20px; text-align: center; }
-  .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); font-size: 20px; line-height: 1.7; text-align: center; }
-  #playBtn { display: block; width: 100%; margin: 24px 0; padding: 22px 16px; border: 0; border-radius: 16px; background: #0b6bcb; color: #fff; font-size: 24px; font-weight: 700; cursor: pointer; }
-  #playBtn:disabled { background: #8aa4b8; cursor: wait; }
-  .items { background: #fff; border-radius: 16px; padding: 8px 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 36px 16px 48px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    color: #17202a;
+    background:
+      radial-gradient(ellipse 70% 45% at 12% 8%, rgba(255, 183, 77, .65), rgba(255, 183, 77, 0) 70%),
+      radial-gradient(ellipse 65% 50% at 88% 18%, rgba(247, 37, 133, .55), rgba(247, 37, 133, 0) 70%),
+      radial-gradient(ellipse 75% 55% at 50% 95%, rgba(0, 201, 255, .55), rgba(0, 201, 255, 0) 70%),
+      linear-gradient(135deg, #102a6b 0%, #4a2fb5 32%, #9d2bb5 55%, #d6336c 78%, #f57c00 100%);
+    background-size: 160% 160%, 160% 160%, 160% 160%, 220% 220%;
+    animation: flow 18s ease-in-out infinite alternate;
+  }
+  @keyframes flow {
+    from { background-position: 0% 0%, 100% 0%, 50% 100%, 0% 50%; }
+    to { background-position: 30% 20%, 70% 30%, 50% 70%, 100% 50%; }
+  }
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 40px 30px 36px;
+    text-align: center;
+    background: rgba(255, 255, 255, .94);
+    border: 1px solid rgba(255, 255, 255, .65);
+    border-radius: 28px;
+    box-shadow: 0 30px 70px rgba(20, 10, 60, .38), 0 8px 24px rgba(20, 10, 60, .22);
+    backdrop-filter: blur(10px);
+  }
+  .wave-badge {
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #eef4ff, #fdf0f7 60%, #fff4e5);
+    box-shadow: inset 0 0 0 1px rgba(123, 47, 247, .14), 0 12px 28px rgba(123, 47, 247, .20);
+  }
+  .wave-badge svg { width: 76px; height: 52px; display: block; }
+  .wave-badge rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: eq 1.15s ease-in-out infinite alternate;
+  }
+  .wave-badge rect:nth-child(2) { animation-delay: .12s; }
+  .wave-badge rect:nth-child(3) { animation-delay: .24s; }
+  .wave-badge rect:nth-child(4) { animation-delay: .36s; }
+  .wave-badge rect:nth-child(5) { animation-delay: .48s; }
+  .wave-badge rect:nth-child(6) { animation-delay: .60s; }
+  .wave-badge rect:nth-child(7) { animation-delay: .72s; }
+  @keyframes eq {
+    from { transform: scaleY(.72); }
+    to { transform: scaleY(1.08); }
+  }
+  h1 {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.3;
+    letter-spacing: .06em;
+    background: linear-gradient(90deg, #0b4fa8, #7b2ff7 55%, #d6336c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #14213d;
+  }
+  .divider {
+    width: 96px;
+    height: 4px;
+    margin: 18px auto 24px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #00c9ff, #7b2ff7, #f72585, #ff8a00);
+  }
+  .card {
+    padding: 24px 22px;
+    border-radius: 20px;
+    background: linear-gradient(150deg, #ffffff, #f3f7ff 55%, #fdf2f8);
+    box-shadow: 0 14px 34px rgba(23, 32, 42, .12), inset 0 0 0 1px rgba(123, 47, 247, .10);
+    font-size: 20px;
+    line-height: 1.75;
+  }
+  #playBtn {
+    display: block;
+    width: 100%;
+    margin: 26px 0;
+    padding: 22px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0b6bcb 0%, #7b2ff7 52%, #f72585 100%);
+    box-shadow: 0 16px 34px rgba(123, 47, 247, .38), inset 0 1px 0 rgba(255, 255, 255, .35);
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  #playBtn:hover { transform: translateY(-1px); box-shadow: 0 20px 40px rgba(123, 47, 247, .44), inset 0 1px 0 rgba(255, 255, 255, .35); }
+  #playBtn:active { transform: translateY(1px); }
+  #playBtn:disabled { background: linear-gradient(90deg, #8aa4b8, #a7b6c4); box-shadow: none; cursor: wait; transform: none; }
+  .items {
+    padding: 8px 26px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .9), rgba(243, 247, 255, .9));
+    box-shadow: 0 14px 34px rgba(23, 32, 42, .10), inset 0 0 0 1px rgba(11, 107, 203, .09);
+  }
   .items ul { list-style: none; margin: 0; padding: 0; }
-  .items li { padding: 16px 0; border-bottom: 1px solid #e6ebef; font-size: 20px; line-height: 1.5; text-align: center; letter-spacing: .04em; }
-  .items li:last-child { border-bottom: 0; }
-  #noSpeech { display: none; margin: 16px 0; padding: 16px; border-radius: 12px; background: #fff3e0; text-align: center; }
-  #chromeBtn { display: inline-block; margin-top: 12px; padding: 14px 28px; border-radius: 12px; background: #f57c00; color: #fff; font-size: 20px; font-weight: 700; text-decoration: none; }
+  .items li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e7ecf3;
+    font-size: 20px;
+    line-height: 1.5;
+    letter-spacing: .05em;
+  }
+  .items li::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00c9ff, #f72585);
+  }
+  .items li:last-child { border-bottom: 0; font-weight: 700; color: #b5176b; }
+  #noSpeech { display: none; margin: 18px 0 0; padding: 16px; border-radius: 16px; background: #fff3e0; box-shadow: inset 0 0 0 1px rgba(245, 124, 0, .25); }
+  #chromeBtn { display: inline-block; margin-top: 12px; padding: 14px 28px; border-radius: 999px; background: linear-gradient(90deg, #f57c00, #ff8a00); box-shadow: 0 10px 24px rgba(245, 124, 0, .35); color: #fff; font-size: 20px; font-weight: 700; text-decoration: none; }
+  @media (prefers-reduced-motion: reduce) {
+    body, .wave-badge rect { animation: none; }
+  }
 </style>
 </head>
 <body>
 <main>
+  <div class="wave-badge" aria-hidden="true">
+    <svg viewBox="0 0 120 64" role="img" aria-label="聲音波形">
+      <defs>
+        <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#00c9ff"></stop>
+          <stop offset=".38" stop-color="#0b6bcb"></stop>
+          <stop offset=".68" stop-color="#7b2ff7"></stop>
+          <stop offset="1" stop-color="#f72585"></stop>
+        </linearGradient>
+      </defs>
+      <rect x="4" y="24" width="9" height="16" rx="4.5" fill="url(#waveGrad)"></rect>
+      <rect x="20" y="16" width="9" height="32" rx="4.5" fill="url(#waveGrad)"></rect>
+      <rect x="36" y="8" width="9" height="48" rx="4.5" fill="url(#waveGrad)"></rect>
+      <rect x="52" y="2" width="9" height="60" rx="4.5" fill="url(#waveGrad)"></rect>
+      <rect x="68" y="10" width="9" height="44" rx="4.5" fill="url(#waveGrad)"></rect>
+      <rect x="84" y="18" width="9" height="28" rx="4.5" fill="url(#waveGrad)"></rect>
+      <rect x="100" y="26" width="9" height="12" rx="4.5" fill="url(#waveGrad)"></rect>
+    </svg>
+  </div>
   <h1>時川國際 區域語音</h1>
+  <div class="divider" aria-hidden="true"></div>
   <section class="card">把你的流量、數據，變成現金。免費試用，零風險。你出數據，我出技術。</section>
   <button id="playBtn" type="button">點我，聽聽時川國際的區域語音</button>
   <section class="items" aria-label="項目說明">
@@ -31,6 +172,7 @@
       <li>全區域語音</li>
       <li>跨區域語音</li>
       <li>內容由客戶端自行決定</li>
+      <li>如有意願，請回覆洽談</li>
     </ul>
   </section>
   <div id="noSpeech" role="alert">
