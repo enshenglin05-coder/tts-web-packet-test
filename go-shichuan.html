@@ -12,6 +12,10 @@
   .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); font-size: 20px; line-height: 1.7; text-align: center; }
   #playBtn { display: block; width: 100%; margin: 24px 0; padding: 22px 16px; border: 0; border-radius: 16px; background: #0b6bcb; color: #fff; font-size: 24px; font-weight: 700; cursor: pointer; }
   #playBtn:disabled { background: #8aa4b8; cursor: wait; }
+  .items { background: #fff; border-radius: 16px; padding: 8px 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+  .items ul { list-style: none; margin: 0; padding: 0; }
+  .items li { padding: 16px 0; border-bottom: 1px solid #e6ebef; font-size: 20px; line-height: 1.5; text-align: center; letter-spacing: .04em; }
+  .items li:last-child { border-bottom: 0; }
   #noSpeech { display: none; margin: 16px 0; padding: 16px; border-radius: 12px; background: #fff3e0; text-align: center; }
   #chromeBtn { display: inline-block; margin-top: 12px; padding: 14px 28px; border-radius: 12px; background: #f57c00; color: #fff; font-size: 20px; font-weight: 700; text-decoration: none; }
 </style>
@@ -21,6 +25,14 @@
   <h1>時川國際 區域語音</h1>
   <section class="card">把你的流量、數據，變成現金。免費試用，零風險。你出數據，我出技術。</section>
   <button id="playBtn" type="button">點我，聽聽時川國際的區域語音</button>
+  <section class="items" aria-label="項目說明">
+    <ul>
+      <li>區域語音</li>
+      <li>全區域語音</li>
+      <li>跨區域語音</li>
+      <li>內容由客戶端自行決定</li>
+    </ul>
+  </section>
   <div id="noSpeech" role="alert">
     <div>此瀏覽器不支援語音朗讀，請改用 Chrome 開啟本頁。</div>
     <a id="chromeBtn" href="#">用 Chrome 開啟</a>
