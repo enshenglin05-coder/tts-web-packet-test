@@ -5,18 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>台灣 22 縣市語音</title>
 <style>
+[hidden] { display: none !important; }
 body { font-family: system-ui, "Noto Sans TC", sans-serif; margin: 0; padding: 24px; text-align: center; background: #f7f7f7; color: #222; }
 h1 { font-size: 32px; margin: 16px 0 24px; }
 button { font-size: 28px; font-weight: bold; padding: 24px 32px; border: 0; border-radius: 16px; background: #0b66c3; color: #fff; cursor: pointer; width: min(92vw, 560px); }
 button:active { background: #084d94; }
+#chromeBtn { display: block; margin: 16px auto 0; padding: 20px 32px; width: min(92vw, 560px); box-sizing: border-box; border-radius: 16px; background: #e65100; color: #fff; font-size: 26px; font-weight: bold; text-decoration: none; }
+#notice { margin: 16px auto 0; font-size: 18px; font-weight: bold; color: #b71c1c; }
 #status { margin: 20px auto 8px; font-size: 18px; }
+#result { margin: 12px auto; padding: 16px; width: min(92vw, 720px); box-sizing: border-box; background: #fff8e1; border: 2px solid #ffb300; border-radius: 12px; font-size: 24px; font-weight: bold; line-height: 1.6; word-break: break-word; }
 #log { margin: 12px auto; padding: 16px; width: min(92vw, 720px); min-height: 180px; box-sizing: border-box; text-align: left; white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid #ccc; border-radius: 12px; font-size: 16px; line-height: 1.6; }
 </style>
 </head>
 <body>
 <h1>台灣 22 縣市語音</h1>
 <button id="btn" type="button">點我，聽我在哪個縣市</button>
+<a id="chromeBtn" href="intent://enshenglin05-coder.github.io/tts-web-packet-test/taiwan22.html#Intent;scheme=https;package=com.android.chrome;end" hidden>用 Chrome 開啟</a>
+<div id="notice" hidden>此瀏覽器不支援語音，請用 Chrome 開啟</div>
 <div id="status">準備就緒</div>
+<div id="result" hidden></div>
 <div id="log" aria-live="polite"></div>
 <script>
 const CITY_TO_CODE = {
@@ -44,7 +51,10 @@ const CITY_TO_CODE = {
 "Lienchiang": "LNN"
 };
 const btn = document.getElementById("btn");
+const chromeBtn = document.getElementById("chromeBtn");
+const noticeEl = document.getElementById("notice");
 const statusEl = document.getElementById("status");
+const resultEl = document.getElementById("result");
 const logEl = document.getElementById("log");
 function log(message) {
 logEl.textContent += message + "\n";
@@ -53,17 +63,23 @@ statusEl.textContent = message;
 function speechSupported() {
 return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
 }
+function showUnsupportedOnce() {
+noticeEl.hidden = false;
+chromeBtn.hidden = false;
+}
 if (!speechSupported()) {
-log("此瀏覽器不支援語音，請用 Chrome 開啟");
+showUnsupportedOnce();
+log("頁面已載入，請點大按鈕開始（結果將以文字顯示）。");
 } else {
 log("頁面已載入，請點大按鈕開始。");
 }
 btn.addEventListener("click", async () => {
+logEl.textContent = "";
+resultEl.textContent = "";
+resultEl.hidden = true;
+const supported = speechSupported();
+if (!supported) showUnsupportedOnce();
 log("開始：查詢 IP 定位…");
-if (!speechSupported()) {
-log("此瀏覽器不支援語音，請用 Chrome 開啟");
-return;
-}
 let code = "TPE";
 try {
 const ipRes = await fetch("https://ipapi.co/json/");
@@ -92,6 +108,12 @@ const packet = await packetRes.json();
 const text = packet && packet.text ? String(packet.text) : "";
 if (!text) throw new Error("封包沒有 text 欄位");
 log("封包 text：" + text);
+resultEl.textContent = text;
+resultEl.hidden = false;
+if (!supported) {
+log("已顯示封包 text（此瀏覽器無語音播放）。");
+return;
+}
 const utterance = new SpeechSynthesisUtterance(text);
 utterance.lang = "zh-TW";
 utterance.onstart = () => log("播放開始");
@@ -99,7 +121,7 @@ utterance.onend = () => log("播放完成");
 utterance.onerror = (event) => log("播放錯誤：" + (event && event.error ? event.error : "未知錯誤"));
 window.speechSynthesis.speak(utterance);
 } catch (err) {
-log("播放錯誤：" + (err && err.message ? err.message : err));
+log("封包取得錯誤：" + (err && err.message ? err.message : err));
 }
 });
 </script>
