@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seen518 區域語音</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif; color: #1a1a2e; background: linear-gradient(120deg, #667eea, #764ba2, #f093fb, #4facfe, #43e97b); background-size: 300% 300%; animation: flow 14s ease infinite; }
+@keyframes flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.card { width: 100%; max-width: 480px; background: rgba(255,255,255,.96); border-radius: 24px; padding: 40px 32px 36px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+.wave { display: flex; align-items: center; justify-content: center; gap: 5px; height: 44px; margin-bottom: 18px; }
+.wave span { width: 5px; border-radius: 3px; background: linear-gradient(180deg, #667eea, #764ba2); animation: bounce 1.1s ease-in-out infinite; }
+.wave span:nth-child(1) { height: 14px; animation-delay: 0s; }
+.wave span:nth-child(2) { height: 26px; animation-delay: .12s; }
+.wave span:nth-child(3) { height: 40px; animation-delay: .24s; }
+.wave span:nth-child(4) { height: 30px; animation-delay: .36s; }
+.wave span:nth-child(5) { height: 44px; animation-delay: .48s; }
+.wave span:nth-child(6) { height: 28px; animation-delay: .6s; }
+.wave span:nth-child(7) { height: 16px; animation-delay: .72s; }
+@keyframes bounce { 0%,100% { transform: scaleY(.45); opacity: .55; } 50% { transform: scaleY(1); opacity: 1; } }
+h1 { margin: 0 0 10px; font-size: 30px; letter-spacing: .02em; }
+.slogan { margin: 0 0 26px; font-size: 17px; line-height: 1.75; color: #444; }
+#playBtn { display: inline-block; width: 100%; border: 0; cursor: pointer; padding: 18px 20px; border-radius: 999px; font-size: 19px; font-weight: 800; color: #fff; background: linear-gradient(120deg, #667eea, #764ba2); box-shadow: 0 12px 28px rgba(102,126,234,.45); transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease; }
+#playBtn:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(102,126,234,.55); }
+#playBtn:active { transform: translateY(0); }
+#playBtn:disabled { cursor: wait; opacity: .65; transform: none; }
+.items { margin: 28px 0 0; padding: 22px 4px 0; border-top: 1px solid #e8e8f0; text-align: left; }
+.items p { margin: 0 0 12px; font-size: 16px; line-height: 1.6; color: #333; }
+.items p::before { content: "✓ "; color: #667eea; font-weight: 800; }
+.items p:last-child { margin-bottom: 0; font-weight: 700; }
+#noSpeech { display: none; margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: #fff3e0; color: #7a4a00; font-size: 15px; line-height: 1.7; }
+#chromeBtn { display: none; margin-top: 14px; padding: 14px 22px; border-radius: 999px; background: #1a1a2e; color: #fff; text-decoration: none; font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="card">
+<div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<h1>Seen518 區域語音</h1>
+<p class="slogan">把你的流量、數據，變成現金。免費試用，零風險。你出數據，我出技術。</p>
+<button id="playBtn" type="button">點我，聽聽 Seen518 的區域語音</button>
+<section class="items" aria-label="服務項目">
+<p>區域語音</p>
+<p>全區域語音</p>
+<p>跨區域語音</p>
+<p>內容由客戶端自行決定</p>
+<p>如有意願，請回覆洽談</p>
+</section>
+<div id="noSpeech">此瀏覽器不支援語音朗讀，請改用 Chrome 開啟本頁再試一次。</div>
+<a id="chromeBtn" href="#">用 Chrome 開啟</a>
+</main>
+<script>
+const TARGET_URL = "https://www.seen518.com";
+const CITY_CODES = {"Taipei":"TPE","New Taipei":"NWT","Taoyuan":"TAO","Taichung":"TXG","Tainan":"TNN","Kaohsiung":"KHH","Keelung":"KEE","Hsinchu":"HSC","Chiayi":"CYQ","Hsinchu County":"HSQ","Miaoli":"MIA","Changhua":"CHA","Nantou":"NAN","Yunlin":"YUN","Chiayi County":"CYI","Pingtung":"PIF","Yilan":"ILA","Hualien":"HUA","Taitung":"TTT","Penghu":"PEN","Kinmen":"KIN","Lienchiang":"LNN"};
+const REGION_CODES = {"Taipei City":"TPE","New Taipei City":"NWT","Taoyuan City":"TAO","Taichung City":"TXG","Tainan City":"TNN","Kaohsiung City":"KHH","Keelung City":"KEE","Hsinchu City":"HSC","Chiayi City":"CYQ","Hsinchu County":"HSQ","Miaoli County":"MIA","Changhua County":"CHA","Nantou County":"NAN","Yunlin County":"YUN","Chiayi County":"CYI","Pingtung County":"PIF","Yilan County":"ILA","Hualien County":"HUA","Taitung County":"TTT","Penghu County":"PEN","Kinmen County":"KIN","Lienchiang County":"LNN"};
+let redirected = false;
+let fallbackTimer = null;
+function goTarget() { if (redirected) return; redirected = true; if (fallbackTimer) clearTimeout(fallbackTimer); window.location.href = TARGET_URL; }
+function chromeIntentUrl() { const u = new URL(window.location.href); return "intent://" + u.host + u.pathname + u.search + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(window.location.href) + ";end"; }
+function showNoSpeech() { const n = document.getElementById("noSpeech"); const c = document.getElementById("chromeBtn"); if (n.style.display === "block") return; n.style.display = "block"; c.href = chromeIntentUrl(); c.style.display = "inline-block"; setTimeout(goTarget, 3000); }
+async function detectCode() { try { const r = await fetch("https://ipapi.co/json/"); if (!r.ok) return "TPE"; const d = await r.json(); return CITY_CODES[d.city] || REGION_CODES[d.region] || "TPE"; } catch (e) { return "TPE"; } }
+async function loadPacket(code) { const r = await fetch("taiwan22/" + code + ".json", { cache: "no-store" }); if (!r.ok) throw new Error("packet"); const d = await r.json(); return d.text || d.message || d.content || ""; }
+function speak(text) { if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") { showNoSpeech(); return; } const u = new SpeechSynthesisUtterance(text); u.lang = "zh-TW"; u.rate = 1; u.pitch = 1; u.onend = goTarget; u.onerror = goTarget; fallbackTimer = setTimeout(goTarget, 8000); window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }
+document.getElementById("playBtn").addEventListener("click", async function () { const btn = this; if (btn.disabled) return; if (!("speechSynthesis" in window)) { showNoSpeech(); return; } btn.disabled = true; btn.textContent = "正在為你定位與朗讀…"; try { const code = await detectCode(); const text = await loadPacket(code); if (!text) throw new Error("empty"); speak(text); } catch (e) { setTimeout(goTarget, 1500); } });
+</script>
+</body>
+</html>
