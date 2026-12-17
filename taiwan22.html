@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣 22 縣市語音</title>
+<style>
+body { font-family: system-ui, "Noto Sans TC", sans-serif; margin: 0; padding: 24px; text-align: center; background: #f7f7f7; color: #222; }
+h1 { font-size: 32px; margin: 16px 0 24px; }
+button { font-size: 28px; font-weight: bold; padding: 24px 32px; border: 0; border-radius: 16px; background: #0b66c3; color: #fff; cursor: pointer; width: min(92vw, 560px); }
+button:active { background: #084d94; }
+#status { margin: 20px auto 8px; font-size: 18px; }
+#log { margin: 12px auto; padding: 16px; width: min(92vw, 720px); min-height: 180px; box-sizing: border-box; text-align: left; white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid #ccc; border-radius: 12px; font-size: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>台灣 22 縣市語音</h1>
+<button id="btn" type="button">點我，聽我在哪個縣市</button>
+<div id="status">準備就緒</div>
+<div id="log" aria-live="polite"></div>
+<script>
+const CITY_TO_CODE = {
+"Kaohsiung": "KHH",
+"Pingtung": "PIF",
+"Tainan": "TNN",
+"Hsinchu City": "HSZ",
+"Hsinchu": "HSC",
+"Yilan": "ILA",
+"Keelung": "KEE",
+"Miaoli": "MIA",
+"Taipei": "TPE",
+"New Taipei": "NWT",
+"Taoyuan": "TAO",
+"Changhua": "CHA",
+"Chiayi City": "CYI",
+"Chiayi": "CYQ",
+"Hualien": "HUA",
+"Nantou": "NAN",
+"Taichung": "TXG",
+"Yunlin": "YUN",
+"Taitung": "TTT",
+"Penghu": "PEN",
+"Kinmen": "KIN",
+"Lienchiang": "LNN"
+};
+const btn = document.getElementById("btn");
+const statusEl = document.getElementById("status");
+const logEl = document.getElementById("log");
+function log(message) {
+logEl.textContent += message + "\n";
+statusEl.textContent = message;
+}
+function speechSupported() {
+return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+}
+if (!speechSupported()) {
+log("此瀏覽器不支援語音，請用 Chrome 開啟");
+} else {
+log("頁面已載入，請點大按鈕開始。");
+}
+btn.addEventListener("click", async () => {
+log("開始：查詢 IP 定位…");
+if (!speechSupported()) {
+log("此瀏覽器不支援語音，請用 Chrome 開啟");
+return;
+}
+let code = "TPE";
+try {
+const ipRes = await fetch("https://ipapi.co/json/");
+if (!ipRes.ok) throw new Error("ipapi.co 回應 HTTP " + ipRes.status);
+const ipData = await ipRes.json();
+const city = ipData && ipData.city ? String(ipData.city) : "";
+log("IP 回傳縣市：" + (city || "(空值)"));
+if (Object.prototype.hasOwnProperty.call(CITY_TO_CODE, city)) {
+code = CITY_TO_CODE[city];
+} else {
+code = "TPE";
+log("fallback 原因：對照表找不到「" + (city || "(空值)") + "」，改用 TPE。");
+}
+} catch (err) {
+code = "TPE";
+log("IP 回傳縣市：(定位失敗，無回傳)");
+log("fallback 原因：IP 定位失敗（" + (err && err.message ? err.message : err) + "），改用 TPE。");
+}
+log("對應代碼：" + code);
+try {
+const packetPath = "taiwan22/" + code + ".json";
+log("讀取封包：" + packetPath);
+const packetRes = await fetch(packetPath);
+if (!packetRes.ok) throw new Error("封包回應 HTTP " + packetRes.status);
+const packet = await packetRes.json();
+const text = packet && packet.text ? String(packet.text) : "";
+if (!text) throw new Error("封包沒有 text 欄位");
+log("封包 text：" + text);
+const utterance = new SpeechSynthesisUtterance(text);
+utterance.lang = "zh-TW";
+utterance.onstart = () => log("播放開始");
+utterance.onend = () => log("播放完成");
+utterance.onerror = (event) => log("播放錯誤：" + (event && event.error ? event.error : "未知錯誤"));
+window.speechSynthesis.speak(utterance);
+} catch (err) {
+log("播放錯誤：" + (err && err.message ? err.message : err));
+}
+});
+</script>
+</body>
+</html>
