@@ -64,6 +64,41 @@ const CITY_TO_CODE = {
 "雲林縣": "YUN", "臺東縣": "TTT", "台東縣": "TTT", "澎湖縣": "PEN",
 "金門縣": "KIN", "連江縣": "LNN"
 };
+const DISTRICT_TO_CODE = {
+"Banqiao": "NWT", "Sanchong": "NWT", "Zhonghe": "NWT", "Yonghe": "NWT",
+"Xinzhuang": "NWT", "Xindian": "NWT", "Shulin": "NWT", "Yingge": "NWT",
+"Sanxia": "NWT", "Tamsui": "NWT", "Danshui": "NWT", "Xizhi": "NWT",
+"Ruifang": "NWT", "Tucheng": "NWT", "Luzhou": "NWT", "Wugu": "NWT",
+"Taishan": "NWT", "Linkou": "NWT", "Shenkeng": "NWT", "Shiding": "NWT",
+"Pinglin": "NWT", "Sanzhi": "NWT", "Shimen": "NWT", "Bali": "NWT",
+"Pingxi": "NWT", "Shuangxi": "NWT", "Gongliao": "NWT", "Jinshan": "NWT",
+"Wanli": "NWT", "Wulai": "NWT",
+"Shilin": "TPE", "Beitou": "TPE", "Neihu": "TPE", "Nangang": "TPE",
+"Wanhua": "TPE", "Wenshan": "TPE", "Songshan": "TPE", "Datong": "TPE",
+"Zhongli": "TAO", "Pingzhen": "TAO", "Bade": "TAO", "Yangmei": "TAO",
+"Guishan": "TAO", "Longtan": "TAO", "Daxi": "TAO",
+"Fengyuan": "TXG", "Dajia": "TXG", "Qingshui": "TXG", "Shalu": "TXG",
+"Wuqi": "TXG", "Houli": "TXG", "Tanzi": "TXG", "Daya": "TXG",
+"Yongkang": "TNN", "Xinying": "TNN", "Madou": "TNN", "Jiali": "TNN",
+"Fengshan": "KHH", "Gangshan": "KHH", "Qishan": "KHH", "Meinong": "KHH",
+"Zhubei": "HSC", "Zhudong": "HSC", "Hukou": "HSC",
+"Toufen": "MIA", "Zhunan": "MIA", "Houlong": "MIA", "Tongxiao": "MIA",
+"Lugang": "CHA", "Hemei": "CHA", "Yuanlin": "CHA", "Beidou": "CHA",
+"Luodong": "ILA", "Suao": "ILA", "Toucheng": "ILA", "Jiaoxi": "ILA",
+"Puli": "NAN", "Caotun": "NAN", "Zhushan": "NAN", "Jiji": "NAN",
+"Douliu": "YUN", "Huwei": "YUN", "Xiluo": "YUN", "Beigang": "YUN",
+"Puzi": "CYQ", "Budai": "CYQ", "Minxiong": "CYQ", "Dalin": "CYQ",
+"Chaozhou": "PIF", "Donggang": "PIF", "Hengchun": "PIF", "Wanluan": "PIF",
+"Ji'an": "HUA", "Jian": "HUA", "Shoufeng": "HUA", "Yuli": "HUA",
+"Chenggong": "TTT", "Guanshan": "TTT", "Beinan": "TTT",
+"Magong": "PEN", "Jincheng": "KIN", "Jinhu": "KIN", "Nangan": "LNN", "Beigan": "LNN"
+};
+const REGION_CODE_TO_CODE = {
+"KHH": "KHH", "PIF": "PIF", "TNN": "TNN", "HSZ": "HSZ", "HSQ": "HSC", "HSC": "HSC",
+"ILA": "ILA", "KEE": "KEE", "MIA": "MIA", "TPE": "TPE", "NWT": "NWT", "TAO": "TAO",
+"CHA": "CHA", "CYI": "CYI", "CYQ": "CYQ", "HUA": "HUA", "NAN": "NAN", "TXG": "TXG",
+"YUN": "YUN", "TTT": "TTT", "PEN": "PEN", "KIN": "KIN", "LNN": "LNN"
+};
 const btn = document.getElementById("btn");
 const chromeBtn = document.getElementById("chromeBtn");
 const noticeEl = document.getElementById("notice");
@@ -100,12 +135,21 @@ const ipRes = await fetch("https://ipapi.co/json/");
 if (!ipRes.ok) throw new Error("ipapi.co 回應 HTTP " + ipRes.status);
 const ipData = await ipRes.json();
 const city = ipData && ipData.city ? String(ipData.city) : "";
+const region = ipData && ipData.region ? String(ipData.region) : "";
+const regionCode = ipData && ipData.region_code ? String(ipData.region_code).toUpperCase() : "";
 log("IP 回傳縣市：" + (city || "(空值)"));
-if (Object.prototype.hasOwnProperty.call(CITY_TO_CODE, city)) {
+log("IP 回傳區域：" + (region || "(空值)") + (regionCode ? "（" + regionCode + "）" : ""));
+if (Object.prototype.hasOwnProperty.call(REGION_CODE_TO_CODE, regionCode)) {
+code = REGION_CODE_TO_CODE[regionCode];
+} else if (Object.prototype.hasOwnProperty.call(CITY_TO_CODE, region)) {
+code = CITY_TO_CODE[region];
+} else if (Object.prototype.hasOwnProperty.call(CITY_TO_CODE, city)) {
 code = CITY_TO_CODE[city];
+} else if (Object.prototype.hasOwnProperty.call(DISTRICT_TO_CODE, city)) {
+code = DISTRICT_TO_CODE[city];
 } else {
 code = "";
-log("對照表找不到「" + (city || "(空值)") + "」，不播縣市，沒有預設值。");
+log("對照表找不到「" + (city || "(空值)") + "／" + (region || "(空值)") + "」，不播縣市，沒有預設值。");
 }
 } catch (err) {
 code = "";
