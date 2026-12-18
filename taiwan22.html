@@ -132,35 +132,19 @@ btn.addEventListener("click", async () => {
   resultEl.hidden = true;
   const supported = speechSupported();
   if (!supported) showUnsupportedOnce();
-  log("開始：檢查定位授權…");
-  let permissionState = "";
-  try {
-    if (!navigator.permissions || typeof navigator.permissions.query !== "function") {
-      throw new Error("navigator.permissions.query 不可用");
-    }
-    const permission = await navigator.permissions.query({name: 'geolocation'});
-    permissionState = permission && permission.state ? String(permission.state) : "";
-  } catch (err) {
-    stopWithoutCounty("無法確認定位授權（" + (err && err.message ? err.message : err) + "），不主動要求授權，不播縣市，沒有預設值。");
-    return;
-  }
-  log("定位授權狀態：" + (permissionState || "(未知)"));
-  if (permissionState !== "granted") {
-    stopWithoutCounty("定位未授權（" + (permissionState || "未知") + "），不主動要求授權，不播縣市，沒有預設值。");
-    return;
-  }
+  log("開始：取得定位…");
   if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== "function") {
     stopWithoutCounty("定位失敗（navigator.geolocation.getCurrentPosition 不可用），不播縣市，沒有預設值。");
     return;
   }
-  log("定位已授權，取得座標…");
+  log("呼叫 navigator.geolocation.getCurrentPosition()，如未授權請在瀏覽器提示中允許…");
   let position;
   try {
     position = await new Promise((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000, maximumAge: 60000 });
     });
   } catch (err) {
-    stopWithoutCounty("定位失敗（" + (err && err.message ? err.message : err) + "），不播縣市，沒有預設值。");
+    stopWithoutCounty("定位被拒絕或失敗（" + (err && err.message ? err.message : err) + "），不播縣市，沒有預設值。");
     return;
   }
   const latitude = position && position.coords ? position.coords.latitude : NaN;
@@ -169,7 +153,9 @@ btn.addEventListener("click", async () => {
     stopWithoutCounty("定位失敗（座標無效），不播縣市，沒有預設值。");
     return;
   }
-  log("已取得座標，用座標判斷台灣縣市…");
+  log("已取得座標 latitude：" + latitude);
+  log("已取得座標 longitude：" + longitude);
+  log("用座標判斷台灣縣市…");
   let code = "";
   try {
     const reverseUrl = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + encodeURIComponent(latitude) + "&lon=" + encodeURIComponent(longitude) + "&zoom=8&addressdetails=1&accept-language=zh-TW";
