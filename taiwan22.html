@@ -13,8 +13,8 @@ button:active { background: #084d94; }
 #chromeBtn { display: block; margin: 16px auto 0; padding: 20px 32px; width: min(92vw, 560px); box-sizing: border-box; border-radius: 16px; background: #e65100; color: #fff; font-size: 26px; font-weight: bold; text-decoration: none; }
 #notice { margin: 16px auto 0; font-size: 18px; font-weight: bold; color: #b71c1c; }
 #status { margin: 20px auto 8px; font-size: 18px; }
-#result { margin: 12px auto; padding: 16px; width: min(92vw, 720px); box-sizing: border-box; background: #fff8e1; border: 2px solid #ffb300; border-radius: 12px; font-size: 24px; font-weight: bold; line-height: 1.6; word-break: break-word; }
-#log { margin: 12px auto; padding: 16px; width: min(92vw, 720px); min-height: 180px; box-sizing: border-box; text-align: left; white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid #ccc; border-radius: 12px; font-size: 16px; line-height: 1.6; }
+#result { margin: 12px auto; padding: 16px; width: min(92vw, 720px); box-sizing: border-box; background: #fff8e1; border: 2px solid #ffb300; border-radius: 12px; font-size: 24px; font-weight: bold; line-height: 1.5; word-break: break-word; }
+#log { margin: 12px auto; padding: 16px; width: min(92vw, 720px); min-height: 180px; box-sizing: border-box; text-align: left; white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid #ccc; border-radius: 12px; font-size: 16px; line-height: 1.6; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 </style>
 </head>
 <body>
@@ -28,76 +28,74 @@ button:active { background: #084d94; }
 <script>
 const CITY_TO_CODE = {
 "Kaohsiung": "KHH",
+"Kaohsiung City": "KHH",
 "Pingtung": "PIF",
+"Pingtung County": "PIF",
 "Tainan": "TNN",
+"Tainan City": "TNN",
 "Hsinchu City": "HSZ",
 "Hsinchu": "HSC",
+"Hsinchu County": "HSC",
 "Yilan": "ILA",
+"Yilan County": "ILA",
 "Keelung": "KEE",
+"Keelung City": "KEE",
 "Miaoli": "MIA",
-"Taipei": "TPE",
-"New Taipei": "NWT",
-"Taoyuan": "TAO",
+"Miaoli County": "MIA",
 "Changhua": "CHA",
+"Changhua County": "CHA",
+"Nantou": "NAN",
+"Nantou County": "NAN",
+"Yunlin": "YUN",
+"Yunlin County": "YUN",
+"Hualien": "HUA",
+"Hualien County": "HUA",
+"Taitung": "TTT",
+"Taitung County": "TTT",
+"Penghu": "PEN",
+"Penghu County": "PEN",
+"Kinmen": "KIN",
+"Kinmen County": "KIN",
+"Lienchiang": "LNN",
+"Lienchiang County": "LNN",
+"Matsu": "LNN",
+"Taipei": "TPE",
+"Taipei City": "TPE",
+"New Taipei": "NWT",
+"New Taipei City": "NWT",
+"Taoyuan": "TAO",
+"Taoyuan City": "TAO",
+"Taichung": "TXG",
+"Taichung City": "TXG",
 "Chiayi City": "CYI",
 "Chiayi": "CYQ",
-"Hualien": "HUA",
-"Nantou": "NAN",
-"Taichung": "TXG",
-"Yunlin": "YUN",
-"Taitung": "TTT",
-"Penghu": "PEN",
-"Kinmen": "KIN",
-"Lienchiang": "LNN",
-"Kaohsiung City": "KHH", "Pingtung County": "PIF", "Tainan City": "TNN",
-"Hsinchu County": "HSC", "Yilan County": "ILA", "Keelung City": "KEE",
-"Miaoli County": "MIA", "Taipei City": "TPE", "New Taipei City": "NWT",
-"Taoyuan City": "TAO", "Changhua County": "CHA", "Chiayi County": "CYQ",
-"Hualien County": "HUA", "Nantou County": "NAN", "Taichung City": "TXG",
-"Yunlin County": "YUN", "Taitung County": "TTT", "Penghu County": "PEN",
-"Kinmen County": "KIN", "Lienchiang County": "LNN",
-"高雄市": "KHH", "屏東縣": "PIF", "臺南市": "TNN", "台南市": "TNN",
-"新竹市": "HSZ", "新竹縣": "HSC", "宜蘭縣": "ILA", "基隆市": "KEE",
-"苗栗縣": "MIA", "臺北市": "TPE", "台北市": "TPE", "新北市": "NWT",
-"桃園市": "TAO", "彰化縣": "CHA", "嘉義市": "CYI", "嘉義縣": "CYQ",
-"花蓮縣": "HUA", "南投縣": "NAN", "臺中市": "TXG", "台中市": "TXG",
-"雲林縣": "YUN", "臺東縣": "TTT", "台東縣": "TTT", "澎湖縣": "PEN",
-"金門縣": "KIN", "連江縣": "LNN"
-};
-const DISTRICT_TO_CODE = {
-"Banqiao": "NWT", "Sanchong": "NWT", "Zhonghe": "NWT", "Yonghe": "NWT",
-"Xinzhuang": "NWT", "Xindian": "NWT", "Shulin": "NWT", "Yingge": "NWT",
-"Sanxia": "NWT", "Tamsui": "NWT", "Danshui": "NWT", "Xizhi": "NWT",
-"Ruifang": "NWT", "Tucheng": "NWT", "Luzhou": "NWT", "Wugu": "NWT",
-"Taishan": "NWT", "Linkou": "NWT", "Shenkeng": "NWT", "Shiding": "NWT",
-"Pinglin": "NWT", "Sanzhi": "NWT", "Shimen": "NWT", "Bali": "NWT",
-"Pingxi": "NWT", "Shuangxi": "NWT", "Gongliao": "NWT", "Jinshan": "NWT",
-"Wanli": "NWT", "Wulai": "NWT",
-"Shilin": "TPE", "Beitou": "TPE", "Neihu": "TPE", "Nangang": "TPE",
-"Wanhua": "TPE", "Wenshan": "TPE", "Songshan": "TPE", "Datong": "TPE",
-"Zhongli": "TAO", "Pingzhen": "TAO", "Bade": "TAO", "Yangmei": "TAO",
-"Guishan": "TAO", "Longtan": "TAO", "Daxi": "TAO",
-"Fengyuan": "TXG", "Dajia": "TXG", "Qingshui": "TXG", "Shalu": "TXG",
-"Wuqi": "TXG", "Houli": "TXG", "Tanzi": "TXG", "Daya": "TXG",
-"Yongkang": "TNN", "Xinying": "TNN", "Madou": "TNN", "Jiali": "TNN",
-"Fengshan": "KHH", "Gangshan": "KHH", "Qishan": "KHH", "Meinong": "KHH",
-"Zhubei": "HSC", "Zhudong": "HSC", "Hukou": "HSC",
-"Toufen": "MIA", "Zhunan": "MIA", "Houlong": "MIA", "Tongxiao": "MIA",
-"Lugang": "CHA", "Hemei": "CHA", "Yuanlin": "CHA", "Beidou": "CHA",
-"Luodong": "ILA", "Suao": "ILA", "Toucheng": "ILA", "Jiaoxi": "ILA",
-"Puli": "NAN", "Caotun": "NAN", "Zhushan": "NAN", "Jiji": "NAN",
-"Douliu": "YUN", "Huwei": "YUN", "Xiluo": "YUN", "Beigang": "YUN",
-"Puzi": "CYQ", "Budai": "CYQ", "Minxiong": "CYQ", "Dalin": "CYQ",
-"Chaozhou": "PIF", "Donggang": "PIF", "Hengchun": "PIF", "Wanluan": "PIF",
-"Ji'an": "HUA", "Jian": "HUA", "Shoufeng": "HUA", "Yuli": "HUA",
-"Chenggong": "TTT", "Guanshan": "TTT", "Beinan": "TTT",
-"Magong": "PEN", "Jincheng": "KIN", "Jinhu": "KIN", "Nangan": "LNN", "Beigan": "LNN"
-};
-const REGION_CODE_TO_CODE = {
-"KHH": "KHH", "PIF": "PIF", "TNN": "TNN", "HSZ": "HSZ", "HSQ": "HSC", "HSC": "HSC",
-"ILA": "ILA", "KEE": "KEE", "MIA": "MIA", "TPE": "TPE", "NWT": "NWT", "TAO": "TAO",
-"CHA": "CHA", "CYI": "CYI", "CYQ": "CYQ", "HUA": "HUA", "NAN": "NAN", "TXG": "TXG",
-"YUN": "YUN", "TTT": "TTT", "PEN": "PEN", "KIN": "KIN", "LNN": "LNN"
+"Chiayi County": "CYQ",
+"高雄市": "KHH",
+"屏東縣": "PIF",
+"臺南市": "TNN",
+"台南市": "TNN",
+"新竹市": "HSZ",
+"新竹縣": "HSC",
+"宜蘭縣": "ILA",
+"基隆市": "KEE",
+"苗栗縣": "MIA",
+"彰化縣": "CHA",
+"南投縣": "NAN",
+"雲林縣": "YUN",
+"花蓮縣": "HUA",
+"臺東縣": "TTT",
+"台東縣": "TTT",
+"澎湖縣": "PEN",
+"金門縣": "KIN",
+"連江縣": "LNN",
+"臺北市": "TPE",
+"台北市": "TPE",
+"新北市": "NWT",
+"桃園市": "TAO",
+"臺中市": "TXG",
+"台中市": "TXG",
+"嘉義市": "CYI",
+"嘉義縣": "CYQ"
 };
 const btn = document.getElementById("btn");
 const chromeBtn = document.getElementById("chromeBtn");
@@ -106,87 +104,126 @@ const statusEl = document.getElementById("status");
 const resultEl = document.getElementById("result");
 const logEl = document.getElementById("log");
 function log(message) {
-logEl.textContent += message + "\n";
-statusEl.textContent = message;
+  logEl.textContent += message + "\n";
+  statusEl.textContent = message;
 }
 function speechSupported() {
-return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+  return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
 }
 function showUnsupportedOnce() {
-noticeEl.hidden = false;
-chromeBtn.hidden = false;
+  noticeEl.hidden = false;
+  chromeBtn.hidden = false;
+}
+function stopWithoutCounty(message) {
+  log(message);
+  log("停止：沒有對應縣市封包。");
+  resultEl.textContent = "無法確認所在縣市，沒有預設值，不播縣市。";
+  resultEl.hidden = false;
 }
 if (!speechSupported()) {
-showUnsupportedOnce();
-log("頁面已載入，請點大按鈕開始（結果將以文字顯示）。");
+  showUnsupportedOnce();
+  log("頁面已載入，請點大按鈕開始（結果將以文字顯示）。");
 } else {
-log("頁面已載入，請點大按鈕開始。");
+  log("頁面已載入，請點大按鈕開始。");
 }
 btn.addEventListener("click", async () => {
-logEl.textContent = "";
-resultEl.textContent = "";
-resultEl.hidden = true;
-const supported = speechSupported();
-if (!supported) showUnsupportedOnce();
-log("開始：查詢 IP 定位…");
-let code = "";
-try {
-const ipRes = await fetch("https://ipapi.co/json/");
-if (!ipRes.ok) throw new Error("ipapi.co 回應 HTTP " + ipRes.status);
-const ipData = await ipRes.json();
-const city = ipData && ipData.city ? String(ipData.city) : "";
-const region = ipData && ipData.region ? String(ipData.region) : "";
-const regionCode = ipData && ipData.region_code ? String(ipData.region_code).toUpperCase() : "";
-log("IP 回傳縣市：" + (city || "(空值)"));
-log("IP 回傳區域：" + (region || "(空值)") + (regionCode ? "（" + regionCode + "）" : ""));
-if (Object.prototype.hasOwnProperty.call(REGION_CODE_TO_CODE, regionCode)) {
-code = REGION_CODE_TO_CODE[regionCode];
-} else if (Object.prototype.hasOwnProperty.call(CITY_TO_CODE, region)) {
-code = CITY_TO_CODE[region];
-} else if (Object.prototype.hasOwnProperty.call(CITY_TO_CODE, city)) {
-code = CITY_TO_CODE[city];
-} else if (Object.prototype.hasOwnProperty.call(DISTRICT_TO_CODE, city)) {
-code = DISTRICT_TO_CODE[city];
-} else {
-code = "";
-log("對照表找不到「" + (city || "(空值)") + "／" + (region || "(空值)") + "」，不播縣市，沒有預設值。");
-}
-} catch (err) {
-code = "";
-log("IP 回傳縣市：(定位失敗，無回傳)");
-log("IP 定位失敗（" + (err && err.message ? err.message : err) + "），不播縣市，沒有預設值。");
-}
-if (!code) {
-log("停止：沒有對應縣市封包。");
-resultEl.textContent = "定位對不到縣市，沒有預設值，不播縣市。";
-resultEl.hidden = false;
-return;
-}
-log("對應代碼：" + code);
-try {
-const packetPath = "taiwan22/" + code + ".json";
-log("讀取封包：" + packetPath);
-const packetRes = await fetch(packetPath);
-if (!packetRes.ok) throw new Error("封包回應 HTTP " + packetRes.status);
-const packet = await packetRes.json();
-const text = packet && packet.text ? String(packet.text) : "";
-if (!text) throw new Error("封包沒有 text 欄位");
-log("封包 text：" + text);
-resultEl.textContent = text;
-resultEl.hidden = false;
-if (!supported) {
-log("已顯示封包 text（此瀏覽器無語音播放）。");
-return;
-}
-const utterance = new SpeechSynthesisUtterance(text);
-utterance.lang = "zh-TW";
-utterance.onstart = () => log("播放開始");
-utterance.onend = () => log("播放完成");
-utterance.onerror = (event) => log("播放錯誤：" + (event && event.error ? event.error : "未知錯誤"));
-window.speechSynthesis.speak(utterance);
-} catch (err) {
-log("封包取得錯誤：" + (err && err.message ? err.message : err));
-}
+  logEl.textContent = "";
+  resultEl.textContent = "";
+  resultEl.hidden = true;
+  const supported = speechSupported();
+  if (!supported) showUnsupportedOnce();
+  log("開始：檢查定位授權…");
+  let permissionState = "";
+  try {
+    if (!navigator.permissions || typeof navigator.permissions.query !== "function") {
+      throw new Error("navigator.permissions.query 不可用");
+    }
+    const permission = await navigator.permissions.query({name: 'geolocation'});
+    permissionState = permission && permission.state ? String(permission.state) : "";
+  } catch (err) {
+    stopWithoutCounty("無法確認定位授權（" + (err && err.message ? err.message : err) + "），不主動要求授權，不播縣市，沒有預設值。");
+    return;
+  }
+  log("定位授權狀態：" + (permissionState || "(未知)"));
+  if (permissionState !== "granted") {
+    stopWithoutCounty("定位未授權（" + (permissionState || "未知") + "），不主動要求授權，不播縣市，沒有預設值。");
+    return;
+  }
+  if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== "function") {
+    stopWithoutCounty("定位失敗（navigator.geolocation.getCurrentPosition 不可用），不播縣市，沒有預設值。");
+    return;
+  }
+  log("定位已授權，取得座標…");
+  let position;
+  try {
+    position = await new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000, maximumAge: 60000 });
+    });
+  } catch (err) {
+    stopWithoutCounty("定位失敗（" + (err && err.message ? err.message : err) + "），不播縣市，沒有預設值。");
+    return;
+  }
+  const latitude = position && position.coords ? position.coords.latitude : NaN;
+  const longitude = position && position.coords ? position.coords.longitude : NaN;
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    stopWithoutCounty("定位失敗（座標無效），不播縣市，沒有預設值。");
+    return;
+  }
+  log("已取得座標，用座標判斷台灣縣市…");
+  let code = "";
+  try {
+    const reverseUrl = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + encodeURIComponent(latitude) + "&lon=" + encodeURIComponent(longitude) + "&zoom=8&addressdetails=1&accept-language=zh-TW";
+    const reverseRes = await fetch(reverseUrl);
+    if (!reverseRes.ok) throw new Error("HTTP " + reverseRes.status);
+    const reverseData = await reverseRes.json();
+    const address = reverseData && reverseData.address ? reverseData.address : {};
+    const county = address.county ? String(address.county) : "";
+    const city = address.city ? String(address.city) : "";
+    const state = address.state ? String(address.state) : "";
+    log("座標回傳 county：" + (county || "(空值)"));
+    log("座標回傳 city：" + (city || "(空值)"));
+    log("座標回傳 state：" + (state || "(空值)"));
+    const candidates = [city, county, state];
+    for (const candidate of candidates) {
+      if (Object.prototype.hasOwnProperty.call(CITY_TO_CODE, candidate)) {
+        code = CITY_TO_CODE[candidate];
+        break;
+      }
+    }
+  } catch (err) {
+    log("座標判斷縣市失敗（" + (err && err.message ? err.message : err) + "），不播縣市，沒有預設值。");
+  }
+  if (!code) {
+    stopWithoutCounty("座標判不出台灣縣市，不播縣市，沒有預設值。");
+    return;
+  }
+  log("對應代碼：" + code);
+  try {
+    const packetPath = "taiwan22/" + code + ".json";
+    log("讀取封包：" + packetPath);
+    const packetRes = await fetch(packetPath);
+    log("封包 HTTP 狀態：" + packetRes.status);
+    if (!packetRes.ok) throw new Error("HTTP " + packetRes.status);
+    const packet = await packetRes.json();
+    const text = packet && packet.text ? String(packet.text) : "";
+    log("封包文字：" + (text || "(空值)"));
+    if (!text) throw new Error("封包沒有文字");
+    resultEl.textContent = text;
+    resultEl.hidden = false;
+    if (supported) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "zh-TW";
+      utterance.onstart = () => log("語音開始播放");
+      utterance.onend = () => log("語音播放結束");
+      utterance.onerror = (event) => log("語音錯誤：" + (event.error || event));
+      speechSynthesis.speak(utterance);
+      log("speechSynthesis 已呼叫，等待播放");
+    } else {
+      log("不支援 speechSynthesis，僅顯示文字");
+    }
+  } catch (err) {
+    log("封包取得錯誤（" + (err && err.message ? err.message : err) + "）");
+  }
 });
 </script>
 </body>
