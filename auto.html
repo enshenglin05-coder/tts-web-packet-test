@@ -3,18 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>點我試聽</title>
+<title>點擊我</title>
 <style>html,body{margin:0;height:100%;background:#fff;font-family:sans-serif}#b{display:none;width:100%;height:100%;border:0;background:#0066ff;color:#fff;font-size:36px;font-weight:bold}</style>
 </head>
 <body>
-<button id="b">點我試聽</button>
+<button id="b">點擊我</button>
 <script>
+const q=new URLSearchParams(location.search);
+const ua=navigator.userAgent||'';
+const inApp=/FBAN|FBAV|Instagram|Line\//i.test(ua);
+if(inApp&&!q.get('ext')){
+  const target='enshenglin05-coder.github.io/tts-web-packet-test/auto.html?ext=1';
+  location.href='intent://'+target+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://'+target)+';end';
+}
 let text='',played=false;
 async function load(){try{const r=await fetch('packets/test_packet.json?v='+Date.now());const j=await r.json();text=j.text||'';play();}catch(e){show();}}
 function show(){if(!played)document.getElementById('b').style.display='block';}
-function play(){if(!text||!('speechSynthesis' in window)){show();return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.onstart=()=>{played=true;document.getElementById('b').style.display='none';};u.onerror=show;speechSynthesis.speak(u);setTimeout(()=>{if(!speechSynthesis.speaking)show();},1000);}
+function play(){if(!text||!('speechSynthesis' in window)){show();return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.onstart=()=>{played=true;document.getElementById('b').style.display='none';};u.onerror=show;speechSynthesis.speak(u);setTimeout(()=>{if(!speechSynthesis.speaking)show();},1200);}
 document.getElementById('b').onclick=play;
-document.body.addEventListener('touchstart',()=>{if(!played)play();},{once:true});
 load();
 </script>
 </body>
