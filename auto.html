@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>點我試聽</title>
-<style>body{margin:0;background:#fff}button{display:none;font-size:22px;padding:18px 44px;border:0;border-radius:999px;background:#0066ff;color:#fff;position:absolute;top:45%;left:50%;transform:translate(-50%,-50%)}</style>
+<style>html,body{margin:0;height:100%;background:#fff;font-family:sans-serif}#b{display:none;width:100%;height:100%;border:0;background:#0066ff;color:#fff;font-size:36px;font-weight:bold}</style>
 </head>
 <body>
 <button id="b">點我試聽</button>
 <script>
-let text='';
-async function load(){try{const r=await fetch('packets/test_packet.json?v='+Date.now());const j=await r.json();text=j.text||'';play();}catch(e){}}
-function play(){if(!text||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.onerror=()=>{document.getElementById('b').style.display='block';};speechSynthesis.speak(u);setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending){document.getElementById('b').style.display='block';}},1500);}
-document.getElementById('b').onclick=()=>{document.getElementById('b').style.display='none';play();};
+let text='',played=false;
+async function load(){try{const r=await fetch('packets/test_packet.json?v='+Date.now());const j=await r.json();text=j.text||'';play();}catch(e){show();}}
+function show(){if(!played)document.getElementById('b').style.display='block';}
+function play(){if(!text||!('speechSynthesis' in window)){show();return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.onstart=()=>{played=true;document.getElementById('b').style.display='none';};u.onerror=show;speechSynthesis.speak(u);setTimeout(()=>{if(!speechSynthesis.speaking)show();},1000);}
+document.getElementById('b').onclick=play;
+document.body.addEventListener('touchstart',()=>{if(!played)play();},{once:true});
 load();
 </script>
 </body>
